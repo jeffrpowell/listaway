@@ -18,7 +18,8 @@ document.addEventListener('DOMContentLoaded', (event) => {
 
     copyShareLinkButtons.forEach(copyShareLinkBtn => {
         copyShareLinkBtn.addEventListener('click', async (event) => {
-            var result = writeClipboardText(window.location.origin + "/" + copyShareLinkBtn.dataset.sharedListPath + "/" + copyShareLinkBtn.dataset.shareCode);
+            const sharedPath = copyShareLinkBtn.dataset.sharedListPath ?? copyShareLinkBtn.dataset.sharedCollectionPath;
+            var result = writeClipboardText(window.location.origin + "/" + sharedPath + "/" + copyShareLinkBtn.dataset.shareCode);
             if (result) {
                 copyShareLinkEmptyIcons.forEach(icon => {
                     if (icon.getAttribute('data-share-code') === copyShareLinkBtn.dataset.shareCode) {
