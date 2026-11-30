@@ -21,20 +21,22 @@ type UserRegister struct {
 }
 
 type List struct {
-	Id             uint64
-	Name           string
-	Description    sql.NullString
-	ShareCode      sql.NullString
-	ShareWithGroup bool
-	GroupCanEdit   bool
-	ItemCount      int // Number of items in the list
+	Id                   uint64
+	Name                 string
+	Description          sql.NullString
+	ShareCode            sql.NullString
+	ShareWithGroup       bool
+	GroupCanEdit         bool
+	ExpandItemsByDefault bool
+	ItemCount            int // Number of items in the list
 }
 
 type ListPostParams struct {
-	Name           string `json:"name"`
-	Description    string `json:"description"`
-	ShareWithGroup bool   `json:"shareWithGroup"`
-	GroupCanEdit   bool   `json:"groupCanEdit"`
+	Name                 string `json:"name"`
+	Description          string `json:"description"`
+	ShareWithGroup       bool   `json:"shareWithGroup"`
+	GroupCanEdit         bool   `json:"groupCanEdit"`
+	ExpandItemsByDefault bool   `json:"expandItemsByDefault"`
 }
 
 type ItemInsert struct {

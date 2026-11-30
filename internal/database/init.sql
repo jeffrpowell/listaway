@@ -8,7 +8,8 @@ CREATE TABLE IF NOT EXISTS listaway.list (
     description VARCHAR NULL,
     sharecode VARCHAR,
     share_with_group BOOLEAN NOT NULL DEFAULT false,
-    group_can_edit BOOLEAN NOT NULL DEFAULT false
+    group_can_edit BOOLEAN NOT NULL DEFAULT false,
+    expand_items_by_default BOOLEAN NOT NULL DEFAULT false
 );
 
 -- Migration from 1.15.0 to 1.16.0 to add group sharing columns
@@ -34,6 +35,21 @@ BEGIN
     ) THEN
         ALTER TABLE listaway.list
         ADD COLUMN group_can_edit BOOLEAN NOT NULL DEFAULT false;
+    END IF;
+END $$;
+
+-- Migration from 1.18 to 1.19 to add the expand-items-by-default display setting
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM information_schema.columns
+        WHERE table_schema = 'listaway'
+        AND table_name = 'list'
+        AND column_name = 'expand_items_by_default'
+    ) THEN
+        ALTER TABLE listaway.list
+        ADD COLUMN expand_items_by_default BOOLEAN NOT NULL DEFAULT false;
     END IF;
 END $$;
 

@@ -10,6 +10,7 @@
  * @param {Object} options - Configuration options
  * @param {string} [options.defaultSortColumn] - Column field to sort by default
  * @param {string} [options.defaultSortDirection] - Default sort direction ('asc' or 'desc')
+ * @param {string} [options.toggleAllButton] - CSS selector for a button that expands/collapses every row
  */
 export function initMasterDetailGrid(gridSelector, options = {}) {
   const gridContainer = document.querySelector(gridSelector);
@@ -34,26 +35,66 @@ export function initMasterDetailGrid(gridSelector, options = {}) {
     sortDirection: options.defaultSortDirection || 'asc',
     expandedRows: new Set()
   };
+
+  // Seed expanded state from the server-rendered markup (lists can default to expanded)
+  detailRows.forEach(detailRow => {
+    if (detailRow.classList.contains('detail-row-visible')) {
+      state.expandedRows.add(detailRow.dataset.parentId);
+    }
+  });
+
+  const toggleAllButtons = options.toggleAllButton ? document.querySelectorAll(options.toggleAllButton) : [];
+
+  /**
+   * Updates the expand/collapse-all button label to reflect the current state
+   */
+  function updateToggleAllLabel() {
+    const allExpanded = dataRows.length > 0 && state.expandedRows.size === dataRows.length;
+    toggleAllButtons.forEach(button => {
+      button.textContent = allExpanded ? 'Collapse all' : 'Expand all';
+    });
+  }
+
+  /**
+   * Shows or hides the detail row for a parent row
+   * @param {string} rowId - The ID of the parent row
+   * @param {boolean} expanded - Whether the detail row should be visible
+   */
+  function setRowExpanded(rowId, expanded) {
+    const detailRow = tbody.querySelector(`tr.detail-row[data-parent-id="${rowId}"]`);
+    if (!detailRow) return;
+    const dataRow = tbody.querySelector(`tr.data-row[data-id="${rowId}"]`);
+
+    if (expanded) {
+      state.expandedRows.add(rowId);
+      detailRow.classList.remove('detail-row-enter');
+      detailRow.classList.add('detail-row-visible');
+    } else {
+      state.expandedRows.delete(rowId);
+      detailRow.classList.remove('detail-row-visible');
+      detailRow.classList.add('detail-row-enter');
+    }
+    if (dataRow) {
+      dataRow.classList.toggle('expanded', expanded);
+    }
+  }
+
+  /**
+   * Expands or collapses every row
+   * @param {boolean} expanded - Whether all detail rows should be visible
+   */
+  function setAllExpanded(expanded) {
+    dataRows.forEach(row => setRowExpanded(row.dataset.id, expanded));
+    updateToggleAllLabel();
+  }
   
   /**
    * Toggles the detail row visibility for a parent row
    * @param {string} rowId - The ID of the parent row
    */
   function toggleDetailRow(rowId) {
-    const detailRow = tbody.querySelector(`tr.detail-row[data-parent-id="${rowId}"]`);
-    if (!detailRow) return;
-    
-    if (state.expandedRows.has(rowId)) {
-      // Collapse row
-      state.expandedRows.delete(rowId);
-      detailRow.classList.remove('detail-row-visible');
-      detailRow.classList.add('detail-row-enter');
-    } else {
-      // Expand row
-      state.expandedRows.add(rowId);
-      detailRow.classList.remove('detail-row-enter');
-      detailRow.classList.add('detail-row-visible');
-    }
+    setRowExpanded(rowId, !state.expandedRows.has(rowId));
+    updateToggleAllLabel();
   }
   
   /**
@@ -167,6 +208,14 @@ export function initMasterDetailGrid(gridSelector, options = {}) {
     });
   });
   
+  // Expand/collapse all: expand everything unless everything is already expanded
+  toggleAllButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      setAllExpanded(state.expandedRows.size !== dataRows.length);
+    });
+  });
+  updateToggleAllLabel();
+
   // Add event listeners for sorting column headers
   sortableHeaders.forEach(header => {
     header.addEventListener('click', () => {
@@ -203,6 +252,8 @@ export function initMasterDetailGrid(gridSelector, options = {}) {
       sortTableByColumn(field, state.sortDirection);
       updateSortIndicators();
     },
+    expandAll: () => setAllExpanded(true),
+    collapseAll: () => setAllExpanded(false),
     getExpandedRows: () => [...state.expandedRows],
     destroy: () => {
       // Clean up code if needed

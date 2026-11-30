@@ -15,6 +15,8 @@ This self-hostable application allows authenticated users (individuals or a team
   * Optional list description string
   * CRUD items (Name, optional URL, optional Priority, optional Notes)
     * Table sortable by Name and Priority
+    * Tap an item name to show/hide its notes, with Expand all / Collapse all; item URLs open from a separate link icon
+    * Optional per-list setting to show all item notes expanded by default
   * Opt-in public read-only access with randomized URL
   * Share read-only or edit access with other group members
 * Collection management

@@ -18,7 +18,10 @@
             This list is empty.{{if .CanEdit}} <a href="/list/{{.List.Id}}/item/create" class="text-font-link hover:underline">Add an item to the list</a>.{{end}}
             {{else}}
             {{if .CanEdit}}<a href="/list/{{.List.Id}}/item/create" class="text-font-link hover:underline">Add a new item to the list</a>{{end}}
-            <p class="mt-2">Click on a row to see any detailed notes for the item.</p>
+            <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <p>Tap an item to show or hide its notes. Use the link icon to open the item's web page.</p>
+                <button type="button" class="btn-toggle-all-items text-font-link hover:underline whitespace-nowrap">{{if .List.ExpandItemsByDefault}}Collapse all{{else}}Expand all{{end}}</button>
+            </div>
             <div class="item-grid border-solid border-1 border-primary-light shadow-lg rounded-lg mt-6 md:w-1/2" data-list-id="{{.List.Id}}">
                 <table class="w-full border-collapse">
                     <thead>
@@ -48,13 +51,23 @@
                     </thead>
                     <tbody>
                         {{range .Items}}
-                        <tr class="border-b border-slate-200 hover:bg-background-light transition-colors cursor-pointer data-row" data-id="{{.Id}}">
+                        <tr class="border-b border-slate-200 hover:bg-background-light transition-colors cursor-pointer data-row{{if $.List.ExpandItemsByDefault}} expanded{{end}}" data-id="{{.Id}}">
                             <td class="p-2">
-                                {{if .URL.Valid}}
-                                <a href="{{.URL.String}}" class="underline" target="_blank" rel="nofollow noreferrer">{{.Name}}</a>
-                                {{else}}
-                                {{.Name}}
-                                {{end}}
+                                <div class="flex items-center gap-1">
+                                    <!-- https://heroicons.com/ chevron-right -->
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="row-caret size-4 shrink-0" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                                    </svg>
+                                    <span>{{.Name}}</span>
+                                    {{if .URL.Valid}}
+                                    <a href="{{.URL.String}}" class="p-1 shrink-0 text-font-link" target="_blank" rel="nofollow noreferrer" title="Open link" aria-label="Open link for {{.Name}}">
+                                        <!-- https://heroicons.com/ arrow-top-right-on-square -->
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                                        </svg>
+                                    </a>
+                                    {{end}}
+                                </div>
                             </td>
                             <td class="p-2 priority-cell">
                                 {{if .Priority.Valid}}{{.Priority.Int64}}{{end}}
@@ -76,7 +89,7 @@
                             </td>
                             {{end}}
                         </tr>
-                        <tr class="detail-row detail-row-enter" data-parent-id="{{.Id}}">
+                        <tr class="detail-row {{if $.List.ExpandItemsByDefault}}detail-row-visible{{else}}detail-row-enter{{end}}" data-parent-id="{{.Id}}">
                             <td colspan="{{if $.CanEdit}}3{{else}}2{{end}}" class="p-0">
                                 <div class="detail-content p-3 bg-white">
                                     <div class="py-2">
@@ -116,6 +129,12 @@
         max-height: 500px;
         opacity: 1;
         display: table-row;
+    }
+    .row-caret {
+        transition: transform 0.2s ease;
+    }
+    .data-row.expanded .row-caret {
+        transform: rotate(90deg);
     }
 </style>
 {{end}}

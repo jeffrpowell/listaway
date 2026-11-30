@@ -28,6 +28,9 @@ document.addEventListener('DOMContentLoaded', (event) => {
     const groupCanEditCheckboxes = document.querySelectorAll('.checkbox-group-can-edit');
     const groupSharingStatus = document.querySelectorAll('.group-sharing-status');
     const groupSharingError = document.querySelectorAll('.group-sharing-error');
+    const expandItemsCheckboxes = document.querySelectorAll('.checkbox-expand-items');
+    const displaySettingsStatus = document.querySelectorAll('.display-settings-status');
+    const displaySettingsError = document.querySelectorAll('.display-settings-error');
     var formReadyToSubmit = false;
     var firstDeleteClickDone = false;
 
@@ -149,7 +152,8 @@ document.addEventListener('DOMContentLoaded', (event) => {
                         name: newName, 
                         description: description,
                         shareWithGroup: shareWithGroup,
-                        groupCanEdit: groupCanEdit
+                        groupCanEdit: groupCanEdit,
+                        expandItemsByDefault: getExpandItemsByDefault()
                     })
                 });
                 
@@ -222,7 +226,8 @@ document.addEventListener('DOMContentLoaded', (event) => {
                     name: listName, 
                     description: description,
                     shareWithGroup: shareWithGroup,
-                    groupCanEdit: groupCanEdit
+                    groupCanEdit: groupCanEdit,
+                    expandItemsByDefault: getExpandItemsByDefault()
                 })
             });
             
@@ -411,7 +416,8 @@ document.addEventListener('DOMContentLoaded', (event) => {
                     name: listName,
                     description: description,
                     shareWithGroup: shareWithGroup,
-                    groupCanEdit: groupCanEdit
+                    groupCanEdit: groupCanEdit,
+                    expandItemsByDefault: getExpandItemsByDefault()
                 })
             });
             
@@ -423,6 +429,74 @@ document.addEventListener('DOMContentLoaded', (event) => {
             setTimeout(() => groupSharingStatus.forEach(el => el.classList.add('hidden')), 3000);
         } catch (error) {
             groupSharingError.forEach(el => el.classList.remove('hidden'));
+        }
+    }
+
+    function getExpandItemsByDefault() {
+        for (const checkbox of expandItemsCheckboxes) {
+            return checkbox.checked;
+        }
+        return false;
+    }
+
+    // Display settings checkbox
+    expandItemsCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', async (event) => {
+            await saveDisplaySettings(checkbox.dataset.listId);
+        });
+    });
+
+    async function saveDisplaySettings(listId) {
+        displaySettingsStatus.forEach(el => el.classList.add('hidden'));
+        displaySettingsError.forEach(el => el.classList.add('hidden'));
+
+        let listName;
+        for (const listNameHeader of listNameHeaders) {
+            listName = listNameHeader.textContent;
+            break;
+        }
+
+        let description;
+        for (const listDescriptionInput of listDescriptionInputs) {
+            description = listDescriptionInput.value;
+            break;
+        }
+
+        let shareWithGroup = false;
+        for (const checkbox of shareWithGroupCheckboxes) {
+            shareWithGroup = checkbox.checked;
+            break;
+        }
+
+        let groupCanEdit = false;
+        for (const checkbox of groupCanEditCheckboxes) {
+            groupCanEdit = checkbox.checked;
+            break;
+        }
+
+        try {
+            const response = await fetch('/list/' + listId, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    name: listName,
+                    description: description,
+                    shareWithGroup: shareWithGroup,
+                    groupCanEdit: groupCanEdit,
+                    expandItemsByDefault: getExpandItemsByDefault()
+                })
+            });
+
+            if (response.status !== 204 && response.status !== 200) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            displaySettingsStatus.forEach(el => el.classList.remove('hidden'));
+            setTimeout(() => displaySettingsStatus.forEach(el => el.classList.add('hidden')), 3000);
+        } catch (error) {
+            displaySettingsError.forEach(el => el.classList.remove('hidden'));
         }
     }
 
