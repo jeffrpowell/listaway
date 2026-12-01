@@ -116,7 +116,11 @@
         <h2 class="text-lg font-bold mb-2">Display</h2>
         <div class="mb-2">
             <label class="flex items-center">
-                <input type="checkbox" class="checkbox-expand-items mr-2" data-list-id="{{.List.Id}}"{{if .List.ExpandItemsByDefault}} checked{{end}}>
+                {{if .List.ExpandItemsByDefault}}
+                <input type="checkbox" class="checkbox-expand-items mr-2" data-list-id="{{.List.Id}}" checked>
+                {{else}}
+                <input type="checkbox" class="checkbox-expand-items mr-2" data-list-id="{{.List.Id}}">
+                {{end}}
                 <span>Show item notes expanded by default</span>
             </label>
         </div>
